@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.response import Response
 
@@ -28,7 +29,7 @@ class CreateOrderAPI(generics.CreateAPIView):
         with transaction.atomic():
             # SELECT ... FOR UPDATE: concurrent requests for this product wait here
             # until the current transaction commits, then read the fresh stock.
-            product = Product.objects.select_for_update().get(pk=product.pk)
+            product = get_object_or_404(Product.objects.select_for_update(), pk=product.pk)
 
             if product.stock < qty:
                 return not_enough_stock(qty, product.stock)
@@ -55,7 +56,7 @@ class NaiveCreateOrderAPI(generics.CreateAPIView):
         product = serializer.validated_data["product"]
         qty = serializer.validated_data["qty"]
 
-        product = Product.objects.get(pk=product.pk)  # read
+        product = get_object_or_404(Product, pk=product.pk)  # read
         if product.stock < qty:  # check
             return not_enough_stock(qty, product.stock)
 

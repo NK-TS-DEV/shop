@@ -7,6 +7,7 @@ Fire N parallel orders at the order endpoint and report what happened.
 """
 import argparse
 import os
+import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
@@ -44,8 +45,8 @@ def main():
     product_id = args.product_id or create_product(args.stock)
     stock_before = get_stock(product_id)
 
-    path = "createorders-naive" if args.naive else "createorders"
-    url = f"{BASE_URL}/api/v1/{path}"
+    path = "api/orders/naive/" if args.naive else "api/orders/"
+    url = f"{BASE_URL}/{path}"
 
     def send_order(_):
         return requests.post(url, json={"product_id": product_id, "qty": args.qty}).status_code
@@ -62,9 +63,22 @@ def main():
     print(f"responses:    " + ", ".join(f"{c}x{n}" for c, n in sorted(codes.items())))
     print(f"201 / 409:    {codes[201]} {codes[409]}")
     print(f"stock after:  {stock_after}")
-    print(f"sold {ordered} items, stock dropped by {stock_before - stock_after}"
-          + ("  <-- LOST UPDATES / OVERSELL" if ordered != stock_before - stock_after else "  OK"))
+    # Expected when all requests compete for the full stock: exactly stock_before // qty
+    # orders succeed, the rest get 409, the stock ends at stock_before % qty, and the
+    # stock went down by exactly what was sold.
+    expected_ok = min(args.requests, stock_before // args.qty)
+    passed = (
+        codes[201] == expected_ok
+        and codes[409] == args.requests - expected_ok
+        and ordered == stock_before - stock_after
+        and stock_after == stock_before - expected_ok * args.qty
+    )
+    print(f"sold {ordered} items, stock dropped by {stock_before - stock_after}")
+    print("RESULT: OK" if passed else
+          f"RESULT: FAIL (expected {expected_ok}x201, {args.requests - expected_ok}x409, "
+          f"stock after {stock_before - expected_ok * args.qty})")
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

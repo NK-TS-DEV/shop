@@ -28,7 +28,7 @@ urlpatterns = [
     path("api/v1/productdetail/<int:pk>", ProductDetailAPI.as_view()),
 
     # Orders
-    path("api/v1/createorders", CreateOrderAPI.as_view()),
+    path("api/orders/", CreateOrderAPI.as_view()),
     # Buggy version, only for reproducing the race condition
-    path("api/v1/createorders-naive", NaiveCreateOrderAPI.as_view()),
+    path("api/orders/naive/", NaiveCreateOrderAPI.as_view()),
 ]
