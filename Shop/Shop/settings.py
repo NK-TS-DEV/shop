@@ -47,7 +47,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     "Orders",
-    "Product",
+    "Products",
 ]
 
 MIDDLEWARE = [

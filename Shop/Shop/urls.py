@@ -16,7 +16,17 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from Products.views import ProductAPIVIEW,ProductDetailAPI
+from Orders.views import CreateOrderAPI
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    # Product
+
+    path("api/v1/productlist", ProductAPIVIEW.as_view()),
+    path("api/v1/productdetail/<int:pk>", ProductDetailAPI.as_view()),
+
+    # Orders
+    path("api/v1/createorders", CreateOrderAPI.as_view()),
 ]
