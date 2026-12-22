@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from Products.views import ProductAPIVIEW,ProductDetailAPI
-from Orders.views import CreateOrderAPI
+from Orders.views import CreateOrderAPI, NaiveCreateOrderAPI
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -29,4 +29,6 @@ urlpatterns = [
 
     # Orders
     path("api/v1/createorders", CreateOrderAPI.as_view()),
+    # Buggy version, only for reproducing the race condition
+    path("api/v1/createorders-naive", NaiveCreateOrderAPI.as_view()),
 ]
